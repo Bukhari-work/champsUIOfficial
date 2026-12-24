@@ -562,7 +562,8 @@ selectors, including behavior across Astro page transitions.
 - At the owner's request, old News, Experiences, and GHLD project page routes
   are removed without redirects. The temporary content previews and superseded
   News components/controller are removed too. Pages are prerendered; the
-  `@astrojs/vercel` adapter is required because `/api/contact` runs as a function.
+  `@astrojs/vercel` adapter is required because `/api/contact` and
+  `/api/rebuild` run as functions.
 - The `publications` collection is ready for genuine records, with ordered authors,
   publication type/year and optional DOI, abstract, source URL and PDF. Stories and
   event records have optional validated `publications` references. The collection

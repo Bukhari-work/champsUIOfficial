@@ -2,8 +2,9 @@
 
 How the CHAMPS UI website works end to end: what runs where, how content becomes
 pages, and which rules hold the parts together. It describes the code at commit
-`88a73fc` plus the `site` setting and the link-preview and search-engine metadata that
-followed, checked against a production build and the live site on 24 December 2026.
+`88a73fc` plus the `site` setting, the link-preview and search-engine metadata and the
+daily rebuild that followed, checked against a production build and the live site on
+24 December 2026.
 
 Start here, then use the document that owns the detail:
 
@@ -32,8 +33,8 @@ It deliberately does not include:
 
 These rules explain most of the code's less obvious choices.
 
-1. **Static first.** Every page is prerendered. `/api/contact` is the only project
-   code that runs on a server.
+1. **Static first.** Every page is prerendered. Only `/api/contact` and the
+   scheduled `/api/rebuild` run project code on a server.
 2. **HTML first.** Pages are complete before JavaScript runs. Scripts add filtering,
    tabs and galleries to markup that is already readable.
 3. **Never invent content.** Missing dates, recaps, translations and files stay
@@ -61,7 +62,7 @@ flowchart LR
 
   subgraph vercel["Vercel"]
     static["Static files<br/>HTML, CSS, JS, images, search index"]
-    fn["Function<br/>/api/contact"]
+    fn["Functions<br/>/api/contact, /api/rebuild"]
   end
 
   content --> astro
@@ -106,15 +107,23 @@ two 404 pages.
 Because pages are static, some facts are fixed at build time. **Rebuild when:**
 
 - content changes;
-- a scheduled event passes, so that it moves from upcoming to past;
+- a scheduled event passes, so that it moves from upcoming to past (done daily);
 - `CONTACT_FORM_BACKEND` changes, because the flag is compiled into the form;
 - the year changes, for the footer copyright.
 
 Registration deadlines and fee periods are the exception. They are checked again in
 the browser, so an old build cannot keep offering an expired registration.
 
-The repository has no `vercel.json` and no CI workflow. Deployment settings live in
-the Vercel project and are not recorded here.
+**Daily rebuild.** `vercel.json` asks Vercel to call `/api/rebuild` at 17:00 UTC, which is
+midnight in Jakarta; on the Hobby plan the call can come at any point in that hour. The
+endpoint checks `CRON_SECRET`, then posts to the private address in `DEPLOY_HOOK_URL`,
+which rebuilds `main`. Both are set in Vercel for Production, and changing either needs a
+new deployment. Until both exist, the endpoint refuses every call. Vercel does not retry a
+failed call, so a missed night is corrected by the next one. To check it, look for a
+deployment each morning, or for `daily_rebuild_failed` in the logs.
+
+There is no CI workflow. Other deployment settings live in the Vercel project and are not
+recorded here.
 
 ## 5. Routes and localization
 
@@ -136,6 +145,7 @@ route under `src/pages/[...lang]/` generates both.
 | `/questionnaire`                            | `data/questionnaire.ts`                                 |
 | `/contact`                                  | `i18n/ui.ts` and the contact form                       |
 | `/api/contact`                              | Vercel function, `POST` only                            |
+| `/api/rebuild`                              | Vercel function for the daily rebuild, `GET` only       |
 
 Slugs are the same in both languages. Redirects are static pages with a meta
 refresh, not HTTP 301 responses.
@@ -244,7 +254,7 @@ navigation. Most interactive features are custom elements that follow one contra
 | `content-directory`        | Search, filters, sorting, paging          | Every record is listed                  |
 | `expertise-navigation`     | Expertise tabs                            | All four areas in order                 |
 | `body-tabs`                | Tabs for a record's declared views        | All views in order, as when printing    |
-| `photo-gallery`            | One item at a time, with thumbnails       | All photos; see gap 3 for people        |
+| `photo-gallery`            | One item at a time, with thumbnails       | All photos; see gap 2 for people        |
 | `profile-biography`        | Collapses long biographies                | Full biography                          |
 | `sidebar-sticky`           | Sticky sidebar sized to the viewport      | Ordinary sidebar                        |
 | `event-registration`       | Hides the button at the deadline          | State at build time                     |
@@ -334,15 +344,15 @@ these paths without a database or network.
 
 ## 11. Testing
 
-`pnpm test` runs Node's built-in test runner and takes about a second; all 125 tests
+`pnpm test` runs Node's built-in test runner and takes about a second; all 129 tests
 pass. They cover:
 
 - **behaviour**: dates, fees, featured selection, publications, search-engine
-  addresses, sticky positioning and the contact handler;
+  addresses, sticky positioning, the contact handler and the daily rebuild;
 - **content**: declared files exist and translations have matching keys;
 - **structure**: import boundaries, naming, and markup that must not regress.
 
-Structural tests match source text, and 22 of the 29 test files read source or content
+Structural tests match source text, and 23 of the 30 test files read source or content
 files. A refactor can therefore fail a test without changing behaviour. Update the
 test when the rule it protects still holds.
 
@@ -353,38 +363,36 @@ and small screens by hand. Use `pnpm build` to catch content and rendering error
 
 Reasons come from existing documentation and code comments.
 
-| Decision                                         | Reason                                                           | Consequence                                  |
-| ------------------------------------------------ | ---------------------------------------------------------------- | -------------------------------------------- |
-| Prerender everything except the contact endpoint | Only enquiries need a server                                     | Time-based listings need rebuilds            |
-| One URL per event, before and after              | A recap continues the event record rather than competing with it | The layout adapts to the event's state       |
-| Recaps are linked from What We Do, not copied    | Avoids duplicate articles                                        | Activity cards combine two collections       |
-| Explicit content plans                           | Tabs are a writer's choice, not a result of content length       | Every new document must be added to the plan |
-| Save the enquiry, then send email                | An email failure must not lose or repeat an enquiry              | Pending notifications need a manual retry    |
-| Questionnaire stays external                     | The site should not hold survey responses                        | No response data or validation on the site   |
-| Old News, Experiences and project URLs removed   | Requested by the site owner                                      | Old links return 404                         |
-| Fonts self-hosted                                | Metric-matched fallbacks, served from the site itself            | Subsets are maintained in the repository     |
+| Decision                                        | Reason                                                           | Consequence                                  |
+| ----------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------- |
+| Prerender everything except two small endpoints | Only enquiries and the rebuild trigger need a server             | Time-based listings need a daily rebuild     |
+| One URL per event, before and after             | A recap continues the event record rather than competing with it | The layout adapts to the event's state       |
+| Recaps are linked from What We Do, not copied   | Avoids duplicate articles                                        | Activity cards combine two collections       |
+| Explicit content plans                          | Tabs are a writer's choice, not a result of content length       | Every new document must be added to the plan |
+| Save the enquiry, then send email               | An email failure must not lose or repeat an enquiry              | Pending notifications need a manual retry    |
+| Questionnaire stays external                    | The site should not hold survey responses                        | No response data or validation on the site   |
+| Old News, Experiences and project URLs removed  | Requested by the site owner                                      | Old links return 404                         |
+| Fonts self-hosted                               | Metric-matched fallbacks, served from the site itself            | Subsets are maintained in the repository     |
 
 ## 13. Known gaps
 
 Found while writing this document, most important first.
 
-1. **Event status can go stale.** Nothing schedules the rebuild that moves a finished
-   event out of the upcoming list.
-2. **Indonesian 404 pages do not work.** Unmatched URLs always serve the English page,
+1. **Indonesian 404 pages do not work.** Unmatched URLs always serve the English page,
    and `/id/404` contains English text.
-3. **Team lists need JavaScript below the `xl` breakpoint.** `PeopleStage` hides
+2. **Team lists need JavaScript below the `xl` breakpoint.** `PeopleStage` hides
    everyone but the first person in each group in the server-rendered HTML.
-4. **Some Indonesian pages contain English.** Profile roles ("Experts", "The Team") and
+3. **Some Indonesian pages contain English.** Profile roles ("Experts", "The Team") and
    the theme and language switcher labels are not translated.
-5. **Landmarks need attention.** The contact and profile pages nest a second `<main>`
+4. **Landmarks need attention.** The contact and profile pages nest a second `<main>`
    inside the one from `Base`, and there is no skip link.
-6. **Type checking is unavailable.** `pnpm astro check` needs `@astrojs/check` and
+5. **Type checking is unavailable.** `pnpm astro check` needs `@astrojs/check` and
    `typescript`, which are not installed. No CI runs tests or builds.
-7. **No retention period is defined** for stored enquiries. Decide this before
+6. **No retention period is defined** for stored enquiries. Decide this before
    switching to `vercel` mode.
-8. **Few security headers.** The live site sends HSTS, but no content security policy
+7. **Few security headers.** The live site sends HSTS, but no content security policy
    or framing rule.
-9. **Unused code remains.** This includes `canvas-confetti`, `date-fns`,
+8. **Unused code remains.** This includes `canvas-confetti`, `date-fns`,
    `PageHeader.astro`, `BreadCrumbs.astro`, six entries in `SETTINGS`, and a second
    copy of `plainify` in `lib/utils.ts`.
 
