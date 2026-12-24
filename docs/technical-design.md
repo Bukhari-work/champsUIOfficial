@@ -2,8 +2,8 @@
 
 How the CHAMPS UI website works end to end: what runs where, how content becomes
 pages, and which rules hold the parts together. It describes the code at commit
-`88a73fc` plus the `site` setting, checked against a production build and the live
-site on 24 December 2026.
+`88a73fc` plus the `site` setting and absolute link-preview images, checked against a
+production build and the live site on 24 December 2026.
 
 Start here, then use the document that owns the detail:
 
@@ -235,7 +235,7 @@ navigation. Most interactive features are custom elements that follow one contra
 | `content-directory`        | Search, filters, sorting, paging          | Every record is listed                  |
 | `expertise-navigation`     | Expertise tabs                            | All four areas in order                 |
 | `body-tabs`                | Tabs for a record's declared views        | All views in order, as when printing    |
-| `photo-gallery`            | One item at a time, with thumbnails       | All photos; see gap 5 for people        |
+| `photo-gallery`            | One item at a time, with thumbnails       | All photos; see gap 4 for people        |
 | `profile-biography`        | Collapses long biographies                | Full biography                          |
 | `sidebar-sticky`           | Sticky sidebar sized to the viewport      | Ordinary sidebar                        |
 | `event-registration`       | Hides the button at the deadline          | State at build time                     |
@@ -359,28 +359,25 @@ Reasons come from existing documentation and code comments.
 
 Found while writing this document, most important first.
 
-1. **Social images use relative URLs.** `og:image` starts with `/` on every page that
-   has it, and many link previews need an absolute URL. The `site` setting does not
-   change this.
-2. **Search engines get little guidance.** There is no sitemap, `robots.txt` or
+1. **Search engines get little guidance.** There is no sitemap, `robots.txt` or
    `hreflang` link between translations.
-3. **Event status can go stale.** Nothing schedules the rebuild that moves a finished
+2. **Event status can go stale.** Nothing schedules the rebuild that moves a finished
    event out of the upcoming list.
-4. **Indonesian 404 pages do not work.** Unmatched URLs always serve the English page,
+3. **Indonesian 404 pages do not work.** Unmatched URLs always serve the English page,
    and `/id/404` contains English text. Both 404 pages are also in the search index.
-5. **Team lists need JavaScript below the `xl` breakpoint.** `PeopleStage` hides
+4. **Team lists need JavaScript below the `xl` breakpoint.** `PeopleStage` hides
    everyone but the first person in each group in the server-rendered HTML.
-6. **Some Indonesian pages contain English.** Profile roles ("Experts", "The Team") and
+5. **Some Indonesian pages contain English.** Profile roles ("Experts", "The Team") and
    the theme and language switcher labels are not translated.
-7. **Landmarks need attention.** The contact and profile pages nest a second `<main>`
+6. **Landmarks need attention.** The contact and profile pages nest a second `<main>`
    inside the one from `Base`, and there is no skip link.
-8. **Type checking is unavailable.** `pnpm astro check` needs `@astrojs/check` and
+7. **Type checking is unavailable.** `pnpm astro check` needs `@astrojs/check` and
    `typescript`, which are not installed. No CI runs tests or builds.
-9. **No retention period is defined** for stored enquiries. Decide this before
+8. **No retention period is defined** for stored enquiries. Decide this before
    switching to `vercel` mode.
-10. **Few security headers.** The live site sends HSTS, but no content security policy
-    or framing rule.
-11. **Unused code remains.** This includes `canvas-confetti`, `date-fns`,
+9. **Few security headers.** The live site sends HSTS, but no content security policy
+   or framing rule.
+10. **Unused code remains.** This includes `canvas-confetti`, `date-fns`,
     `PageHeader.astro`, `BreadCrumbs.astro`, six entries in `SETTINGS`, and a second
     copy of `plainify` in `lib/utils.ts`.
 

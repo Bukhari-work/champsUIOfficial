@@ -66,6 +66,12 @@ const searchType = /^\/what-we-do\/(?!partners(?:\/|$))/.test(searchPath)
         ? "people"
         : "pages";
 
+// Link previews need an absolute image URL.
+const socialImage = new URL(
+  content.image || "/images/Logo-landscape-white.webp",
+  SITE.base_href,
+).href;
+
 // Get the correct navigation links for the current language
 const nav = navigation[lang];
 
@@ -105,7 +111,7 @@ const footerProps = {
         basic: {
           title: content.title,
           type: "website",
-          image: content.image || "/images/Logo-landscape-white.webp",
+          image: socialImage,
         },
         image: {
           alt: content.imageAlt || `${SITE.company} Logo`,
