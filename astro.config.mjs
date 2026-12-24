@@ -8,6 +8,8 @@ import vercel from "@astrojs/vercel";
 
 // https://astro.build/config
 export default defineConfig({
+  // Public origin for canonical and og:url tags. Keep in sync with SITE.base_href.
+  site: "https://www.champs-ui.org",
   adapter: vercel({ imageService: false, maxDuration: 60 }),
   // Preserve the HTML whitespace behavior used before Astro 7.
   compressHTML: true,
