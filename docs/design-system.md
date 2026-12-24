@@ -1,8 +1,9 @@
 # Design system
 
 The visual and interaction rules used across the CHAMPS UI website. Use this when
-building or reviewing a page. It describes the code at commit `88a73fc`; hex values and
-contrast ratios were calculated from the theme's OKLCH tokens.
+building or reviewing a page. It describes the code at commit `88a73fc` plus the darker
+light-mode `muted-foreground` that followed; hex values and contrast ratios were
+calculated from the theme's OKLCH tokens.
 
 | What                   | Source of truth                                      |
 | ---------------------- | ---------------------------------------------------- |
@@ -34,7 +35,7 @@ colours. Tokens switch with the `.dark` class, so most components need no `dark:
 | -------------------- | ---------- | --------- | --------------------------------------- |
 | `background`         | `#ffffff`  | `#000b18` | Page and card surfaces                  |
 | `foreground`         | `#0a0a0a`  | `#fafafa` | Main text                               |
-| `muted-foreground`   | `#737373`  | `#a1a1a1` | Summaries, captions, metadata           |
+| `muted-foreground`   | `#6f6f6f`  | `#a1a1a1` | Summaries, captions, metadata           |
 | `primary`            | `#552e6a`  | `#f7dc07` | Actions, links, eyebrows, active states |
 | `primary-foreground` | `#fafafa`  | `#171717` | Text on `primary`                       |
 | `border`             | purple 10% | white 10% | Dividers and card outlines              |
@@ -51,14 +52,15 @@ calls to action and hover states. Unlike `bg-primary/5`, nothing shows through i
 
 Contrast, where small text needs 4.5:1:
 
-| Pair                                    | Light    | Dark |
-| --------------------------------------- | -------- | ---- |
-| `foreground` on `background`            | 19.8     | 19.0 |
-| `muted-foreground` on `background`      | 4.7      | 7.6  |
-| `muted-foreground` on `bg-primary-soft` | **4.35** | 7.1  |
-| `primary` on `background`               | 10.5     | 14.4 |
-| `primary` on `bg-primary-soft`          | 9.7      | 13.4 |
-| `primary-foreground` on `primary`       | 10.1     | 13.0 |
+| Pair                                    | Light | Dark |
+| --------------------------------------- | ----- | ---- |
+| `foreground` on `background`            | 19.8  | 19.0 |
+| `muted-foreground` on `background`      | 5.0   | 7.6  |
+| `muted-foreground` on `bg-primary-soft` | 4.6   | 7.1  |
+| `muted-foreground` on `accent`          | 4.6   | 5.9  |
+| `primary` on `background`               | 10.5  | 14.4 |
+| `primary` on `bg-primary-soft`          | 9.7   | 13.4 |
+| `primary-foreground` on `primary`       | 10.1  | 13.0 |
 
 ## 3. Typography
 
@@ -231,24 +233,21 @@ and 1440 px widths, keyboard use, reduced motion, and the page with JavaScript o
 
 These are current departures from the rules above. Avoid copying them.
 
-1. **Low contrast on tinted panels.** `muted-foreground` on `bg-primary-soft` is 4.35:1
-   in light mode, just under the 4.5:1 minimum for small text. It affects most tinted
-   panels. Darkening the light `muted-foreground` token slightly fixes them all.
-2. **Weak button focus.** `Button` uses a half-transparent grey ring at about 1.5:1 in
+1. **Weak button focus.** `Button` uses a half-transparent grey ring at about 1.5:1 in
    light mode, below the 3:1 expected for focus indicators. Other controls use the clear
    `primary` outline.
-3. **Outline button hover.** Its text drops to about 3.5:1 in light mode. Several callers
+2. **Outline button hover.** Its text drops to about 3.5:1 in light mode. Several callers
    already override the hover with `bg-primary-soft` and `text-primary`.
-4. **Simulated bold headings.** Libron is supplied in regular weight only, so
+3. **Simulated bold headings.** Libron is supplied in regular weight only, so
    `font-semibold` and heavier headings are thickened by the browser. Either use regular
    weight, as the About pages do, or add a real bold file.
-5. **Tight listing titles.** `PageHero` inherits a line height of 1 from `sm` up, so
+4. **Tight listing titles.** `PageHero` inherits a line height of 1 from `sm` up, so
    two-line titles nearly touch. `leading-tight` matches the other pages.
-6. **Blue input focus.** `components.css` adds a `blue-500` ring to every input. It is
+5. **Blue input focus.** `components.css` adds a `blue-500` ring to every input. It is
    the only blue in the interface and appears alongside the `primary` outline.
-7. **Two eyebrow styles.** The homepage uses wide-spaced Lexend, while other pages use
+6. **Two eyebrow styles.** The homepage uses wide-spaced Lexend, while other pages use
    the monospaced style.
-8. **Partner logos are unnamed.** Their alternative text is "Partner Image 1", "Partner
+7. **Partner logos are unnamed.** Their alternative text is "Partner Image 1", "Partner
    Image 2" and so on, in both languages.
-9. **Unused tokens.** The `chart-*` and `sidebar-*` colours came with the original theme
+8. **Unused tokens.** The `chart-*` and `sidebar-*` colours came with the original theme
    and are not used.
