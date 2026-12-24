@@ -17,6 +17,7 @@ import { navigation, sharedFooter } from "@/navigation.ts";
 import { getLangFromUrl, useTranslations } from "@/i18n/utils.ts";
 import type { BaseLayoutProps } from "@/types.ts"; // ✨ IMPORT THE NEW TYPE
 import { cn } from "@/lib/utils";
+import { canonicalUrl, languageAlternates } from "@/lib/seo";
 
 // 1d. Layout Components & Blocks
 import Favicons from "@/components/site/Favicons.astro";
@@ -66,6 +67,8 @@ const searchType = /^\/what-we-do\/(?!partners(?:\/|$))/.test(searchPath)
         ? "people"
         : "pages";
 
+const canonical = canonicalUrl(content.canonical ?? Astro.url);
+
 // Link previews need an absolute image URL.
 const socialImage = new URL(
   content.image || "/images/Logo-landscape-white.webp",
@@ -112,6 +115,7 @@ const footerProps = {
           title: content.title,
           type: "website",
           image: socialImage,
+          url: canonical,
         },
         image: {
           alt: content.imageAlt || `${SITE.company} Logo`,
@@ -126,7 +130,8 @@ const footerProps = {
         card: "summary_large_image",
         creator: `@${SITE.company}`,
       }}
-      canonical={content.canonical}
+      {canonical}
+      languageAlternates={noindex ? undefined : languageAlternates(canonical)}
     />
 
     <Favicons />

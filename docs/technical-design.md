@@ -2,8 +2,8 @@
 
 How the CHAMPS UI website works end to end: what runs where, how content becomes
 pages, and which rules hold the parts together. It describes the code at commit
-`88a73fc` plus the `site` setting and absolute link-preview images, checked against a
-production build and the live site on 24 December 2026.
+`88a73fc` plus the `site` setting and the link-preview and search-engine metadata that
+followed, checked against a production build and the live site on 24 December 2026.
 
 Start here, then use the document that owns the detail:
 
@@ -92,14 +92,16 @@ flowchart LR
 
 ## 4. Build and delivery
 
-`pnpm build` runs two steps:
+`pnpm build` runs three steps:
 
 1. `astro build` validates every record, renders the pages, resizes imported images
    with `sharp`, and writes static files plus one function to `.vercel/output/`.
-2. `pagefind` reads that HTML and writes the search index beside it.
+2. `scripts/build-sitemap.ts` reads that HTML and writes `sitemap.xml` beside it.
+3. `pagefind` reads the same HTML and writes the search index.
 
-The current build produces 152 HTML files, 144 of them searchable. The other eight
-are four redirect pages and four unlisted preview pages.
+The current build produces 152 HTML files. The sitemap and the search index each cover
+142 of them. The other ten are four redirect pages, four unlisted preview pages and the
+two 404 pages.
 
 Because pages are static, some facts are fixed at build time. **Rebuild when:**
 
@@ -141,6 +143,13 @@ refresh, not HTTP 301 responses.
 **Language selection.** Ordinary pages call `getLocaleStaticPaths()` and validate the
 parameter with `getPageLanguage()`. Build links with `getTranslatedPath()` for named
 routes or `getLocalizedPath()` for any path. Do not concatenate `/id` by hand.
+
+**Addresses for search engines.** Pages answer with or without a trailing slash, so
+`lib/seo.ts` chooses one public form: no trailing slash, except the bare origin of the
+English homepage. `Base` uses it for the canonical link, `og:url` and the `hreflang` pair
+that joins both languages. The sitemap copies the canonical links from the built HTML.
+Pages marked `noindex` get no `hreflang` and stay out of the sitemap. The build stops if a
+listed page has no translation, or if two pages share a canonical link.
 
 **Where copy lives.** Shared interface text is in `i18n/ui.ts`. Text belonging to one
 section has its own module, such as `i18n/publications.ts` or a `Copy.ts` file beside
@@ -235,7 +244,7 @@ navigation. Most interactive features are custom elements that follow one contra
 | `content-directory`        | Search, filters, sorting, paging          | Every record is listed                  |
 | `expertise-navigation`     | Expertise tabs                            | All four areas in order                 |
 | `body-tabs`                | Tabs for a record's declared views        | All views in order, as when printing    |
-| `photo-gallery`            | One item at a time, with thumbnails       | All photos; see gap 4 for people        |
+| `photo-gallery`            | One item at a time, with thumbnails       | All photos; see gap 3 for people        |
 | `profile-biography`        | Collapses long biographies                | Full biography                          |
 | `sidebar-sticky`           | Sticky sidebar sized to the viewport      | Ordinary sidebar                        |
 | `event-registration`       | Hides the button at the deadline          | State at build time                     |
@@ -325,15 +334,15 @@ these paths without a database or network.
 
 ## 11. Testing
 
-`pnpm test` runs Node's built-in test runner and takes about a second; all 120 tests
+`pnpm test` runs Node's built-in test runner and takes about a second; all 125 tests
 pass. They cover:
 
-- **behaviour**: dates, fees, featured selection, publications, sticky positioning and
-  the contact handler;
+- **behaviour**: dates, fees, featured selection, publications, search-engine
+  addresses, sticky positioning and the contact handler;
 - **content**: declared files exist and translations have matching keys;
 - **structure**: import boundaries, naming, and markup that must not regress.
 
-Structural tests match source text, and 21 of the 28 test files read source or content
+Structural tests match source text, and 22 of the 29 test files read source or content
 files. A refactor can therefore fail a test without changing behaviour. Update the
 test when the rule it protects still holds.
 
@@ -359,27 +368,25 @@ Reasons come from existing documentation and code comments.
 
 Found while writing this document, most important first.
 
-1. **Search engines get little guidance.** There is no sitemap, `robots.txt` or
-   `hreflang` link between translations.
-2. **Event status can go stale.** Nothing schedules the rebuild that moves a finished
+1. **Event status can go stale.** Nothing schedules the rebuild that moves a finished
    event out of the upcoming list.
-3. **Indonesian 404 pages do not work.** Unmatched URLs always serve the English page,
-   and `/id/404` contains English text. Both 404 pages are also in the search index.
-4. **Team lists need JavaScript below the `xl` breakpoint.** `PeopleStage` hides
+2. **Indonesian 404 pages do not work.** Unmatched URLs always serve the English page,
+   and `/id/404` contains English text.
+3. **Team lists need JavaScript below the `xl` breakpoint.** `PeopleStage` hides
    everyone but the first person in each group in the server-rendered HTML.
-5. **Some Indonesian pages contain English.** Profile roles ("Experts", "The Team") and
+4. **Some Indonesian pages contain English.** Profile roles ("Experts", "The Team") and
    the theme and language switcher labels are not translated.
-6. **Landmarks need attention.** The contact and profile pages nest a second `<main>`
+5. **Landmarks need attention.** The contact and profile pages nest a second `<main>`
    inside the one from `Base`, and there is no skip link.
-7. **Type checking is unavailable.** `pnpm astro check` needs `@astrojs/check` and
+6. **Type checking is unavailable.** `pnpm astro check` needs `@astrojs/check` and
    `typescript`, which are not installed. No CI runs tests or builds.
-8. **No retention period is defined** for stored enquiries. Decide this before
+7. **No retention period is defined** for stored enquiries. Decide this before
    switching to `vercel` mode.
-9. **Few security headers.** The live site sends HSTS, but no content security policy
+8. **Few security headers.** The live site sends HSTS, but no content security policy
    or framing rule.
-10. **Unused code remains.** This includes `canvas-confetti`, `date-fns`,
-    `PageHeader.astro`, `BreadCrumbs.astro`, six entries in `SETTINGS`, and a second
-    copy of `plainify` in `lib/utils.ts`.
+9. **Unused code remains.** This includes `canvas-confetti`, `date-fns`,
+   `PageHeader.astro`, `BreadCrumbs.astro`, six entries in `SETTINGS`, and a second
+   copy of `plainify` in `lib/utils.ts`.
 
 Visual and contrast issues are listed in
 [design-system.md](design-system.md#11-known-inconsistencies).
@@ -394,7 +401,8 @@ Visual and contrast issues are listed in
 1. Create it under `src/pages/[...lang]/` with `getLocaleStaticPaths()`.
 2. Add its key to both languages in `i18n/routes.ts`, and to `navigation.ts` if listed.
 3. Write both languages' copy in an `i18n/` module.
-4. Pass an explicit `canonical` built from `SITE.base_href`.
+4. Leave the canonical and `hreflang` links to `Base`. Pass `noindex` if the page should
+   stay out of search engines and site search.
 5. If it needs its own search filter, extend the page types in `Base` and `Search`.
 
 **Add browser behaviour.** Render the complete content first. Then add a

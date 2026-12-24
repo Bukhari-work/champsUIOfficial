@@ -5,7 +5,7 @@ Content follows its purpose, not an old page layout or collection name.
 ```text
 src/content/
   people/en/                       English profiles
-  people/id/                       Indonesian profiles
+  people/id/                       Indonesian profiles; every profile needs both files
   stories/<story-slug>/
     story.json                     Shared metadata and the writer's content plan
     article.en.md or article.en.mdx  English narrative (filename is declared in the plan)
