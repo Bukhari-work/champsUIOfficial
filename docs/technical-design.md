@@ -235,7 +235,7 @@ navigation. Most interactive features are custom elements that follow one contra
 | `content-directory`        | Search, filters, sorting, paging          | Every record is listed                  |
 | `expertise-navigation`     | Expertise tabs                            | All four areas in order                 |
 | `body-tabs`                | Tabs for a record's declared views        | All views in order, as when printing    |
-| `photo-gallery`            | One item at a time, with thumbnails       | All photos; see gap 6 for people        |
+| `photo-gallery`            | One item at a time, with thumbnails       | All photos; see gap 5 for people        |
 | `profile-biography`        | Collapses long biographies                | Full biography                          |
 | `sidebar-sticky`           | Sticky sidebar sized to the viewport      | Ordinary sidebar                        |
 | `event-registration`       | Hides the button at the deadline          | State at build time                     |
@@ -359,32 +359,28 @@ Reasons come from existing documentation and code comments.
 
 Found while writing this document, most important first.
 
-1. **The live site still has `localhost` canonical URLs until it is redeployed.**
-   `astro.config.mjs` had no `site`, so Astro fell back to `http://localhost:4321` in
-   the canonical link on 102 of 152 pages and in every `og:url`. The setting is now in
-   place. Keep it equal to `SITE.base_href` in `src/config.ts`.
-2. **Social images use relative URLs.** `og:image` starts with `/` on every page that
+1. **Social images use relative URLs.** `og:image` starts with `/` on every page that
    has it, and many link previews need an absolute URL. The `site` setting does not
    change this.
-3. **Search engines get little guidance.** There is no sitemap, `robots.txt` or
+2. **Search engines get little guidance.** There is no sitemap, `robots.txt` or
    `hreflang` link between translations.
-4. **Event status can go stale.** Nothing schedules the rebuild that moves a finished
+3. **Event status can go stale.** Nothing schedules the rebuild that moves a finished
    event out of the upcoming list.
-5. **Indonesian 404 pages do not work.** Unmatched URLs always serve the English page,
+4. **Indonesian 404 pages do not work.** Unmatched URLs always serve the English page,
    and `/id/404` contains English text. Both 404 pages are also in the search index.
-6. **Team lists need JavaScript below the `xl` breakpoint.** `PeopleStage` hides
+5. **Team lists need JavaScript below the `xl` breakpoint.** `PeopleStage` hides
    everyone but the first person in each group in the server-rendered HTML.
-7. **Some Indonesian pages contain English.** Profile roles ("Experts", "The Team") and
+6. **Some Indonesian pages contain English.** Profile roles ("Experts", "The Team") and
    the theme and language switcher labels are not translated.
-8. **Landmarks need attention.** The contact and profile pages nest a second `<main>`
+7. **Landmarks need attention.** The contact and profile pages nest a second `<main>`
    inside the one from `Base`, and there is no skip link.
-9. **Type checking is unavailable.** `pnpm astro check` needs `@astrojs/check` and
+8. **Type checking is unavailable.** `pnpm astro check` needs `@astrojs/check` and
    `typescript`, which are not installed. No CI runs tests or builds.
-10. **No retention period is defined** for stored enquiries. Decide this before
-    switching to `vercel` mode.
-11. **Few security headers.** The live site sends HSTS, but no content security policy
+9. **No retention period is defined** for stored enquiries. Decide this before
+   switching to `vercel` mode.
+10. **Few security headers.** The live site sends HSTS, but no content security policy
     or framing rule.
-12. **Unused code remains.** This includes `canvas-confetti`, `date-fns`,
+11. **Unused code remains.** This includes `canvas-confetti`, `date-fns`,
     `PageHeader.astro`, `BreadCrumbs.astro`, six entries in `SETTINGS`, and a second
     copy of `plainify` in `lib/utils.ts`.
 
