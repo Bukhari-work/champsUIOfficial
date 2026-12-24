@@ -50,8 +50,8 @@ imports. Wording shared by What We Do's directory and story CTA lives in
 and browser controllers stay beside the components that use them.
 
 Stories and events share `ContentBody` and `BodyTabs`; their
-JSON records explicitly choose article or tabs. Publication can adopt the composer
-when genuine publication records and routes are introduced.
+JSON records explicitly choose article or tabs. Publication detail pages use
+`ContentLayout` directly and do not use this composer.
 
 Small, single-consumer forwarding wrappers are kept inline: `PageHero` owns its
 eyebrow markup, the What We Do route supplies `PageHero` and `KeepExploring`
@@ -262,9 +262,10 @@ public content/image URLs stable; this organization does not rename routes or as
   heading anchors remain inside their corresponding panels and select the same
   area. Both URL styles work after direct entry and client-side navigation.
 - `lib/featuredStory.ts` shares most-recent activity selection with the previews.
-  The live page preserves fifteen programme definitions and ten activity cards
-  (six standalone stories and four event recaps):
-  three featured stories and seven remaining stories. CSR has no invented record.
+  The live page shows fifteen programme definitions and seven activity cards
+  (six standalone stories and the 2024 GHLD recap): three featured and four
+  remaining. `getWhatWeDoActivities` leaves out the other three event recaps, which
+  stay under Events. CSR has no invented record.
   The shared content directory retains compact cards, container-width breakpoints,
   year filtering, optional search, and its stable status/reset row.
 - The approved What We Do hub design remains unchanged. Journey Rail
@@ -291,9 +292,9 @@ public content/image URLs stable; this organization does not rename routes or as
   and photos. Event-specific programme, fee, registration, invitation, and sidebar
   components live under `content-page/events/`.
 - Design comparison routes and their fictional sample fixtures have been removed.
-  The live What We Do and Events pages remain; publication pages wait for genuine
-  publication records. See [event-content-map.md](event-content-map.md) for event
-  content ownership.
+  The live What We Do and Events pages remain. Publication pages are built too, but
+  production shows an empty state until genuine records are added. See
+  [event-content-map.md](event-content-map.md) for event content ownership.
 
 ## Image assets
 
@@ -467,14 +468,15 @@ selectors, including behavior across Astro page transitions.
   duplicating recaps as Stories.
   Optional `workFeature` stores a featured card's title and contribution in the
   event's own record, so replacing its content does not require editing a component.
-- Five event records were identified in the existing content. The 2024 GHLD
+- There are seven event records, plus the unlisted `complete-event-preview`. Five
+  came from the existing content and two from old workshop tiles. The 2024 GHLD
   training and the 2025 GHLD invitation are distinct records. The ICHA story
   spans multiple editions and stays a standalone story instead of becoming a falsely
   dated single event. The singleton TNA invitation now lives at `/questionnaire`,
   with localized content and its unchanged external form URL in `data/questionnaire.ts`.
   The Projects collection, route and layout are removed. No Surveys collection,
   embedded form, response endpoint or response storage is introduced.
-  Two old workshop tiles (SEM-PLS and AI literacy) had no full invitation body.
+  The two workshop tiles (SEM-PLS and AI literacy) had no full invitation body.
   Their original summaries, dates, and venues are retained; recovered speaker
   images and QR codes now live in each JSON record's `invitationArchive` with
   bilingual alt text. These archival records have detail routes, but are not
@@ -559,8 +561,8 @@ selectors, including behavior across Astro page transitions.
   each page's localized canonical URL.
 - At the owner's request, old News, Experiences, and GHLD project page routes
   are removed without redirects. The temporary content previews and superseded
-  News components/controller are removed too. No hosting adapter is required
-  for this static Vercel deployment. Nothing has been deployed automatically.
+  News components/controller are removed too. Pages are prerendered; the
+  `@astrojs/vercel` adapter is required because `/api/contact` runs as a function.
 - The `publications` collection is ready for genuine records, with ordered authors,
   publication type/year and optional DOI, abstract, source URL and PDF. Stories and
   event records have optional validated `publications` references. The collection
@@ -581,7 +583,8 @@ available in development and excluded from production directories and routes.
 
 See [Content authoring](./content-authoring.md) for the editor-facing folder map.
 
-Run `pnpm test` for date/status boundary tests, `pnpm astro check` for diagnostics,
-and `pnpm build` for static routes and search. Browser verification uses the
+Run `pnpm test` for date/status boundary tests and `pnpm build` for static routes and
+search. Type checking is not set up: `pnpm astro check` needs `@astrojs/check` and
+`typescript`, which are not project dependencies. Browser verification uses the
 globally installed `playwright-cli` with cached Chromium, without project test
 dependencies or an installed Google Chrome application.

@@ -40,8 +40,6 @@ Other commands:
 - `src/content/`, `src/data/` — published content and structured site data.
 - `src/lib/`, `src/i18n/` — data helpers, translations and route localization.
 - `src/scripts/` — global theme and intersection initialization only.
-- `src/components/previews/` — fictional fixtures and review-only presentation;
-  production components must not import these.
 - `src/assets/`, `public/` — optimized source assets and stable public URLs.
 - `tests/`, `docs/` — regression checks and implementation guidance.
 
@@ -51,6 +49,8 @@ Generated output, dependency stores and local browser artifacts are not source.
 
 ## Documentation
 
+- [Technical design: how the site works end to end, and known gaps](docs/technical-design.md)
+- [Design system: colour, type, layout and component rules](docs/design-system.md)
 - [Contact database, email setup and activation](docs/form-submissions.md)
 - [Architecture and component ownership](docs/architecture.md)
 - [Where to edit Stories, Events, Publications and the questionnaire](docs/content-authoring.md)
