@@ -57,7 +57,7 @@ Small, single-consumer forwarding wrappers are kept inline: `PageHero` owns its
 eyebrow markup, the What We Do route supplies `PageHero` and `KeepExploring`
 directly, and `ExpertiseTabs` supplies `CallToAction` directly. Meaningful sections
 and interactive features remain components even when they have one importer.
-`home/components/YearStats.astro` owns the homepage's four-stat grid and entrance
+`home/components/YearStats.astro` owns the homepage's six-stat grid and entrance
 animations; its heading comes from the enclosing `YearReview` section. It has no
 generic background, headline, icon, or wrapper options. The old shared Stats,
 ComponentWrapper, Headline, unused Avatar, and unused GalleryDeck/controller are

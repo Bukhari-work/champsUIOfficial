@@ -117,12 +117,12 @@ test("homepage statistics retain their layout without generic wrapper layers", (
   const stats = read("home/components/YearStats.astro");
   const yearReview = read("home/sections/YearReview.astro");
   assert.match(stats, /id="home-results"/);
-  assert.match(stats, /grid-cols-2[^"\n]*lg:grid-cols-4/);
+  assert.match(stats, /grid-cols-2[^"\n]*lg:grid-cols-3/);
   assert.match(stats, /max-w-6xl/);
   assert.match(stats, /motion-safe:md:intersect:animate-fade-in/);
   assert.match(yearReview, /<YearStats\b/);
   assert.match(yearReview, /id="results-title"/);
-  assert.equal((yearReview.match(/amount:/g) ?? []).length, 4);
+  assert.equal((yearReview.match(/amount:/g) ?? []).length, 6);
   assert.doesNotMatch(
     stats,
     /ComponentWrapper|Headline|flatBackground|containerClass/,

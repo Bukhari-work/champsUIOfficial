@@ -3,7 +3,6 @@ interface Props {
   stats: {
     amount: string;
     title: string;
-    description: string;
   }[];
 }
 const { stats } = Astro.props;
@@ -15,20 +14,17 @@ const { stats } = Astro.props;
   >
     <slot />
     <div
-      class="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4 lg:gap-x-0 lg:gap-y-8"
+      class="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-3 lg:gap-x-0 lg:gap-y-12"
     >
       {
-        stats.map(({ amount, title, description }) => (
-          <div class="intersect-once motion-safe:md:intersect:animate-fade-in intersect-quarter border-primary flex flex-col justify-center border-b p-4 text-center transition-none last:border-b-0 nth-last-2:border-b-0 motion-safe:md:opacity-0 lg:border-b-0 lg:border-l lg:nth-[4n+1]:border-none">
+        stats.map(({ amount, title }) => (
+          <div class="intersect-once motion-safe:md:intersect:animate-fade-in intersect-quarter border-primary flex flex-col border-b px-1 py-4 sm:px-4 text-center transition-none last:border-b-0 nth-last-2:border-b-0 motion-safe:md:opacity-0 lg:border-b-0 lg:border-l lg:nth-[3n+1]:border-none">
             <div class="mx-auto text-[2.6rem] leading-none font-bold lg:text-5xl xl:text-6xl">
               {amount}
             </div>
-            <div class="mx-auto mt-3 flex flex-wrap justify-center text-sm font-medium tracking-widest uppercase">
+            <div class="mx-auto mt-3 flex flex-wrap justify-center text-xs font-medium tracking-wider text-balance uppercase sm:text-sm sm:tracking-widest">
               {title}
             </div>
-            <p class="text-muted-foreground mx-auto mt-2 max-w-[22ch] text-sm leading-snug">
-              {description}
-            </p>
           </div>
         ))
       }

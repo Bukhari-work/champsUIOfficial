@@ -55,9 +55,9 @@ export const ui = {
     "home.story.practiceCaption": "Put knowledge to work.",
     "home.story.expertiseTitle": "Many ways to make a meaningful difference.",
     "home.story.services": "All our services",
-    "home.story.year": "Our work in 2025",
+    "home.story.year": "Our work in 2026",
     "home.story.resultsTitle": "Shared effort. Real progress.",
-    "home.story.experience": "Explore our experience",
+    "home.story.report": "Read the 2026 annual report",
     "home.story.purpose": "Our purpose",
     "home.story.purposeTitle": "Better health is a collective effort.",
     "home.story.purposeBody":
@@ -108,22 +108,15 @@ export const ui = {
       "The foundation of health development must be based on policy considerations that encourage the fulfilment of society's health needs in an effective, efficient, equitable, and sustainable manner.",
 
     // Homepage - Stats Section
-    "stats.title": "CHAMPS UI IN NUMBERS in 2025",
-    "stats.subtitle": "19 total activities delivered across four core areas",
-
-    "stats.item1": "Consultation & Assistance",
-    "stats.item2": "Research",
-    "stats.item3": "Capacity Building & Training",
-    "stats.item4": "Conference, Seminar & Policy Dialogue",
-
-    "stats.description1":
-      "Strategic planning, program evaluation, and satisfaction surveys",
-    "stats.description2":
-      "Malaria mortality, access to essential medicines, and clinical data policy",
-    "stats.description3":
-      "AI literacy and data usage & post-training evaluations",
-    "stats.description4":
-      "Fostering dialogue on equitable and sustainable health services",
+    // The figures come from the 2026 annual report, "CHAMPS-LPPKM UI in Numbers".
+    "stats.subtitle":
+      "In 2026, we undertook 18 projects in collaboration with national and local governments, hospitals, and universities.",
+    "stats.surveys": "Surveys",
+    "stats.workshops": "Workshops",
+    "stats.governance": "Governance Support Projects",
+    "stats.research": "Research Studies",
+    "stats.policy": "Policy Evaluations",
+    "stats.training": "Post-Training Evaluations",
 
     // Homepage - Video Section
     "video.title": "CHAMPS UI Kaleidoscope",
@@ -357,9 +350,9 @@ export const ui = {
     "home.story.practiceCaption": "Menerapkan pengetahuan.",
     "home.story.expertiseTitle": "Beragam cara untuk membawa perubahan.",
     "home.story.services": "Semua layanan",
-    "home.story.year": "Karya kami di 2025",
+    "home.story.year": "Karya kami di 2026",
     "home.story.resultsTitle": "Upaya bersama. Kemajuan nyata.",
-    "home.story.experience": "Jelajahi pengalaman kami",
+    "home.story.report": "Baca laporan tahunan 2026",
     "home.story.purpose": "Tujuan kami",
     "home.story.purposeTitle": "Kesehatan lebih baik adalah upaya bersama.",
     "home.story.purposeBody":
@@ -411,22 +404,15 @@ export const ui = {
       "Landasan pembangunan kesehatan harus didasarkan pada pertimbangan kebijakan yang mendorong pemenuhan kebutuhan kesehatan masyarakat secara efektif, efisien, berkeadilan, dan berkelanjutan.",
 
     // Homepage - Stats Section
-    "stats.title": "CHAMPS UI DALAM ANGKA 2025",
-    "stats.subtitle": "19 Kegiatan yang dilaksanakan dalam empat bidang utama",
-
-    "stats.item1": "Konsultasi & Pendampingan",
-    "stats.item2": "Riset",
-    "stats.item3": "Peningkatan Kapasitas & Pelatihan",
-    "stats.item4": "Konferensi, Seminar & Dialog Kebijakan",
-
-    "stats.description1":
-      "Perencanaan strategis, evaluasi program, dan survei kepuasan",
-    "stats.description2":
-      "Mortalitas malaria, akses terhadap obat esensial, dan kebijakan data klinis",
-    "stats.description3":
-      "Literasi AI dan pemanfaatan data serta evaluasi pascapelatihan",
-    "stats.description4":
-      "Mendorong dialog untuk layanan kesehatan yang adil dan berkelanjutan",
+    // Angka dari laporan tahunan 2026, "CHAMPS-LPPKM UI dalam Angka".
+    "stats.subtitle":
+      "Sepanjang 2026, kami mengerjakan 18 proyek bersama pemerintah pusat dan daerah, rumah sakit, dan perguruan tinggi.",
+    "stats.surveys": "Survei",
+    "stats.workshops": "Lokakarya",
+    "stats.governance": "Pendampingan Tata Kelola",
+    "stats.research": "Studi Riset",
+    "stats.policy": "Evaluasi Kebijakan",
+    "stats.training": "Evaluasi Pascapelatihan",
 
     // Homepage - Video Section
     "video.title": "CHAMPS UI Kaleidoscope",
