@@ -118,7 +118,7 @@ export const sharedFooter = {
     links: [
       {
         text: "WhatsApp",
-        href: "https://wa.me/6281324096624",
+        href: "https://wa.me/6285151955565",
         target: "_blank",
       },
       { text: "champs@ui.ac.id", href: "mailto:champs@ui.ac.id" },
