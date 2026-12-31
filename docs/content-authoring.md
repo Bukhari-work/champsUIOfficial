@@ -219,6 +219,7 @@ chapters, and the MDX text as an article. For the next report:
    few minutes. It makes a smaller PDF in `public/publications/` and two pictures of
    each page in `src/assets/publications/annual-report-2027/`. Run it again whenever the
    PDF changes. Keep the original outside Git: GitHub refuses files over 100 MB.
+   To leave out pages at the end, add the last page to keep: the 2026 report used `92`.
 2. Add the year to `src/data/annualReports.ts`: the contents, with page numbers counted
    from the cover, and the chapters to show with their photograph.
 3. Add `annual-report-2027.mdx` in both languages with `pdf`. `AnniversaryMark` and

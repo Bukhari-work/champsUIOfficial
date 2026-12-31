@@ -83,14 +83,15 @@ test("the annual report's contents fit its page pictures and its PDF is ready to
   const [pages, small] = ["large", "small"].map((size) =>
     readdirSync(new URL(`src/assets/publications/annual-report-2026/${size}`, root)).sort(),
   );
-  assert.equal(pages.length, 97);
+  // The file from the team has 97 pages. The last five are leftovers from its design.
+  assert.equal(pages.length, 92);
   assert.deepEqual(small, pages);
   const { contents, highlights } = annualReports[2026];
   for (const lang of ["en", "id"]) {
     const places = reportPlaces(contents, lang, pages.length);
     const numbers = places.map((place) => place.page);
     assert.deepEqual(numbers, [...new Set(numbers)].sort((a, b) => a - b));
-    assert.ok(places.every((place) => place.title && place.end >= place.page && place.end <= 97));
+    assert.ok(places.every((place) => place.title && place.end >= place.page && place.end <= pages.length));
     assert.ok(highlights.every(({ page }) => numbers.includes(page)));
   }
   assert.equal(annualReportYear("annual-report-2026"), "2026");

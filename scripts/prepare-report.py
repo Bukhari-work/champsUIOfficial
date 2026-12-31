@@ -3,11 +3,12 @@
 # ///
 """Prepare a large report PDF for the website.
 
-    uv run scripts/prepare-report.py "Annual Report.pdf" annual-report-2026
+    uv run scripts/prepare-report.py "Annual Report.pdf" annual-report-2026 [last page]
 
 Writes a smaller PDF to public/publications/<name>.pdf and two pictures of every page to
-src/assets/publications/<name>: large/001.avif and small/001.avif, and so on. Only the photographs in the PDF are
-compressed: its text, links, page order and accessibility tags stay as they are.
+src/assets/publications/<name>: large/001.avif and small/001.avif, and so on. Only the
+photographs in the PDF are compressed: its text, links, page order and accessibility tags
+stay as they are. Pages after the last page, when it is given, are left out of everything.
 Needs poppler (`brew install poppler`) to draw the pages.
 """
 
@@ -56,6 +57,96 @@ def shrink_photos(pdf):
         item.Width, item.Height = photo.size
 
 
+def keep_pages(pdf, last):
+    """Drops the later pages, with the bookmarks and tags that would keep them in the file."""
+    dropped = {page.objgen for page in list(pdf.pages)[last:]}
+    parents = {int(page.StructParents) for page in list(pdf.pages)[last:] if "/StructParents" in page}
+
+    def is_dropped(page):
+        return isinstance(page, pikepdf.Dictionary) and page.objgen in dropped
+
+    def bookmarks(parent):
+        kept, item = [], parent.get("/First")
+        while item is not None:
+            following = item.get("/Next")
+            place = item.get("/Dest")
+            if place is None:
+                place = item.get("/A", {}).get("/D")
+            gone = isinstance(place, pikepdf.Array) and is_dropped(place[0])
+            inside = bookmarks(item)
+            if inside or not gone:
+                kept.append(item)
+            item = following
+        for key in ("/First", "/Last"):
+            if key in parent:
+                del parent[key]
+        if kept:
+            parent.First, parent.Last = kept[0], kept[-1]
+        for index, item in enumerate(kept):
+            for key, near in (("/Prev", index - 1), ("/Next", index + 1)):
+                if 0 <= near < len(kept):
+                    item[key] = kept[near]
+                elif key in item:
+                    del item[key]
+        shown = len(kept) + sum(max(int(item.get("/Count", 0)), 0) for item in kept)
+        if "/Count" in parent:
+            parent.Count = shown if int(parent.Count) >= 0 else -shown
+        return kept
+
+    removed = set()
+
+    def tags(tag, page=None):
+        """Whether anything is left of a tag once the dropped pages are gone."""
+        if not isinstance(tag, pikepdf.Dictionary):
+            return not is_dropped(page)
+        page = tag.get("/Pg", page)
+        if "/K" not in tag:
+            kept = not is_dropped(page)
+        else:
+            kids = tag.K if isinstance(tag.K, pikepdf.Array) else [tag.K]
+            left = [kid for kid in kids if tags(kid, page)]
+            kept = bool(left) or (not len(kids) and not is_dropped(page))
+            if len(left) < len(kids):
+                tag.K = pikepdf.Array(left)
+            if kept and is_dropped(tag.get("/Pg")):
+                del tag["/Pg"]
+        if not kept:
+            removed.add(tag.objgen)
+        return kept
+
+    def tree(node, key, keep):
+        """Filters the pairs of a PDF name or number tree."""
+        if key in node:
+            pairs = list(node[key])
+            pairs = [(a, b) for a, b in zip(pairs[::2], pairs[1::2]) if keep(a, b)]
+            node[key] = pikepdf.Array([part for pair in pairs for part in pair])
+            if pairs and "/Limits" in node:
+                node.Limits = pikepdf.Array([pairs[0][0], pairs[-1][0]])
+        for kid in node.get("/Kids", []):
+            tree(kid, key, keep)
+
+    if "/Outlines" in pdf.Root:
+        bookmarks(pdf.Root.Outlines)
+    if "/StructTreeRoot" in pdf.Root:
+        root = pdf.Root.StructTreeRoot
+        tags(root)
+        if "/ParentTree" in root:
+            tree(root.ParentTree, "/Nums", lambda number, _: int(number) not in parents)
+        if "/IDTree" in root:
+            tree(root.IDTree, "/Names", lambda _, tag: tag.objgen not in removed)
+    del pdf.pages[last:]
+
+
+def prepare_pdf(source, target, last=None):
+    with pikepdf.open(source) as pdf:
+        if last:
+            keep_pages(pdf, last)
+        shrink_photos(pdf)
+        pdf.save(target, linearize=True, compress_streams=True,
+                 object_stream_mode=pikepdf.ObjectStreamMode.generate)
+        return len(pdf.pages)
+
+
 def draw_page(source, number, folder, pages):
     drawn = Path(folder) / str(number)
     subprocess.run(
@@ -74,6 +165,7 @@ def draw_page(source, number, folder, pages):
 
 def main():
     source, name = Path(sys.argv[1]), sys.argv[2]
+    last = int(sys.argv[3]) if len(sys.argv) > 3 else None
     root = Path(__file__).resolve().parent.parent
     target = root / "public/publications" / f"{name}.pdf"
     pages = root / "src/assets/publications" / name
@@ -82,11 +174,7 @@ def main():
     for size in PAGE_SIZES:
         (pages / size).mkdir(parents=True)
 
-    with pikepdf.open(source) as pdf:
-        count = len(pdf.pages)
-        shrink_photos(pdf)
-        pdf.save(target, linearize=True, compress_streams=True,
-                 object_stream_mode=pikepdf.ObjectStreamMode.generate)
+    count = prepare_pdf(source, target, last)
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(WORKERS) as pool:
         list(pool.map(lambda n: draw_page(source, n, folder, pages), range(1, count + 1)))
 
@@ -95,4 +183,5 @@ def main():
     print(f"{pages.relative_to(root)}: {count} pages, {total / 1e6:.1f} MB")
 
 
-main()
+if __name__ == "__main__":
+    main()
