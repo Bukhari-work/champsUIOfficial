@@ -1,0 +1,39 @@
+---
+import type { Language } from "@/i18n/ui";
+import { annualReportCopy } from "@/i18n/annualReport";
+import { Button } from "@/components/ui/button";
+import DynamicIcon from "@/components/shared/DynamicIcon";
+
+interface Props {
+  name: string;
+  pdf: string;
+  // In megabytes, so visitors on mobile data know before they download.
+  size: number;
+  lang: Language;
+}
+const { name, pdf, size, lang } = Astro.props;
+const copy = annualReportCopy[lang];
+const button = "h-auto min-h-12 px-5 text-base whitespace-normal max-sm:w-full";
+---
+
+<div class="flex flex-wrap gap-3" data-pagefind-ignore>
+  <Button
+    href={`${pdf}#page=1`}
+    class={button}
+    data-report-page="1"
+    data-astro-prefetch="false"
+  >
+    <DynamicIcon icon="LuBookOpen" aria-hidden="true" />
+    {copy.read}
+  </Button>
+  <Button
+    href={pdf}
+    download={`${name}.pdf`}
+    variant="outline"
+    class={button}
+    data-astro-prefetch="false"
+  >
+    <DynamicIcon icon="LuDownload" aria-hidden="true" />
+    {copy.download} ({Math.round(size)} MB)
+  </Button>
+</div>

@@ -27,7 +27,7 @@ export const ui = {
     "nav.description.contact": "Start a conversation with us",
 
     // Call to Action Button
-    "button.latestProgram": "Questionnaire",
+    "button.latestProgram": "Annual Report",
 
     // Footer
     "footer.secondary": "Faculty of Public Health",
@@ -331,7 +331,7 @@ export const ui = {
     "nav.description.contact": "Mulai percakapan dengan kami",
 
     // Call to Action Button
-    "button.latestProgram": "Kuesioner",
+    "button.latestProgram": "Laporan Tahunan",
 
     // Footer
     "footer.secondary": "Fakultas Kesehatan Masyarakat",

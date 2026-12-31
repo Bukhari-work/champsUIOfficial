@@ -142,6 +142,7 @@ route under `src/pages/[...lang]/` generates both.
 | `/what-we-do/partners`                      | Logo files in `public/images/partners/`                 |
 | `/events`, `/events/[single]`               | `events` and `eventDocuments`                           |
 | `/publications`, `/publications/[single]`   | `publications`, addressed by `translationKey`           |
+| `/publications/annual-report-[year]`        | `publications`, `data/annualReports.ts`, page pictures  |
 | `/questionnaire`                            | `data/questionnaire.ts`                                 |
 | `/contact`                                  | `i18n/ui.ts` and the contact form                       |
 | `/api/contact`                              | Vercel function, `POST` only                            |

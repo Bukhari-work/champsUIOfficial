@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
 import { questionnaire } from "../src/data/questionnaire.ts";
+import { homeAnnouncement } from "../src/data/announcements.ts";
+import { annualReports } from "../src/data/annualReports.ts";
+import { annualReportYear, reportPlaces } from "../src/lib/annualReports.ts";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -55,9 +58,58 @@ test("the singleton questionnaire retains bilingual invitations and the existing
   const route = read("src/pages/[...lang]/questionnaire.astro");
   assert.match(route, /href=\{questionnaire.href\}/);
   assert.doesNotMatch(route, /<form|<iframe|ProjectLayout/);
+  assert.doesNotMatch(read("src/data/announcements.ts"), /\/projects\//);
+});
+
+test("the menu button and popup open the annual report on its own page, in both languages", () => {
+  // This address was shared, so it must stay.
+  const path = "/publications/annual-report-2026";
   assert.match(
     read("src/navigation.ts"),
-    /getTranslatedPath\("questionnaire", lang\)/,
+    new RegExp(`callToAction: \\{[^}]*getLocalizedPath\\("${path}", lang\\)`),
   );
-  assert.doesNotMatch(read("src/data/announcements.ts"), /\/projects\//);
+  for (const { action } of Object.values(homeAnnouncement.content))
+    assert.equal(action.href, path);
+  for (const lang of ["en", "id"]) {
+    const record = read(`src/content/publications/${lang}/annual-report-2026.mdx`);
+    assert.match(record, /^translationKey: annual-report-2026$/m);
+    assert.match(record, /^pdf: \/publications\/annual-report-2026\.pdf$/m);
+    assert.equal(record.match(/^## /gm).length, 5);
+    assert.match(record, /total=\{18\}/);
+  }
+});
+
+test("the annual report's contents fit its page pictures and its PDF is ready to download", () => {
+  const [pages, small] = ["large", "small"].map((size) =>
+    readdirSync(new URL(`src/assets/publications/annual-report-2026/${size}`, root)).sort(),
+  );
+  assert.equal(pages.length, 97);
+  assert.deepEqual(small, pages);
+  const { contents, highlights } = annualReports[2026];
+  for (const lang of ["en", "id"]) {
+    const places = reportPlaces(contents, lang, pages.length);
+    const numbers = places.map((place) => place.page);
+    assert.deepEqual(numbers, [...new Set(numbers)].sort((a, b) => a - b));
+    assert.ok(places.every((place) => place.title && place.end >= place.page && place.end <= 97));
+    assert.ok(highlights.every(({ page }) => numbers.includes(page)));
+  }
+  assert.equal(annualReportYear("annual-report-2026"), "2026");
+  assert.equal(annualReportYear("annual-report"), undefined);
+  // GitHub warns above 50 MB and refuses files over 100 MB.
+  const pdf = statSync(new URL("public/publications/annual-report-2026.pdf", root));
+  assert.ok(pdf.size > 1e6 && pdf.size < 50e6);
+  // The site prefetches links on hover, which must never fetch the whole PDF.
+  for (const file of [
+    "src/pages/[...lang]/publications/annual-report-[year].astro",
+    "src/components/content-page/mdx/ReportNumbers.astro",
+    "src/components/annual-report/ReportActions.astro",
+    "src/components/annual-report/ReportReader.astro",
+  ]) {
+    const source = read(file);
+    assert.equal(
+      source.match(/href=\{(?:pdf|`\$\{(?:source\.)?pdf\}[^`]*`)\}/g).length,
+      source.match(/data-astro-prefetch="false"/g).length,
+      file,
+    );
+  }
 });

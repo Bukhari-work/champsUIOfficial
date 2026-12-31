@@ -1,0 +1,48 @@
+import type { Language } from "./ui";
+
+export const annualReportCopy = {
+  en: {
+    name: "CHAMPS-LPPKM UI Annual Report {year}",
+    read: "Read the report",
+    download: "Download PDF",
+    facts: "{pages} pages, in Indonesian and English",
+    cover: "Cover of the {name}",
+    inside: "Inside the report",
+    range: "Pages {from}–{to}",
+    contents: "Contents",
+    close: "Close",
+    previous: "Previous page",
+    next: "Next page",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fullScreen: "Full screen",
+    goTo: "Go to page",
+    page: "Page {from} of {total}",
+    pages: "Pages {from}–{to} of {total}",
+    pageImage: "Page {page}: {section}",
+    failed:
+      "This page did not load. Check your connection, or download the PDF.",
+  },
+  id: {
+    name: "Laporan Tahunan CHAMPS-LPPKM UI {year}",
+    read: "Baca laporan",
+    download: "Unduh PDF",
+    facts: "{pages} halaman, dalam bahasa Indonesia dan Inggris",
+    cover: "Sampul {name}",
+    inside: "Isi laporan",
+    range: "Halaman {from}–{to}",
+    contents: "Daftar isi",
+    close: "Tutup",
+    previous: "Halaman sebelumnya",
+    next: "Halaman berikutnya",
+    zoomIn: "Perbesar",
+    zoomOut: "Perkecil",
+    fullScreen: "Layar penuh",
+    goTo: "Buka halaman",
+    page: "Halaman {from} dari {total}",
+    pages: "Halaman {from}–{to} dari {total}",
+    pageImage: "Halaman {page}: {section}",
+    failed:
+      "Halaman ini gagal dimuat. Periksa koneksi Anda, atau unduh PDF-nya.",
+  },
+} satisfies Record<Language, Record<string, string>>;

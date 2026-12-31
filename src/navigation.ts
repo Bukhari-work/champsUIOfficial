@@ -3,7 +3,11 @@
 // It's the single source of truth for what links appear and where they go.
 
 import type { NavLink, NavLinkGroup, SectionNavigationProps } from "./types";
-import { getTranslatedPath, useTranslations } from "./i18n/utils";
+import {
+  getLocalizedPath,
+  getTranslatedPath,
+  useTranslations,
+} from "./i18n/utils";
 import type { Language } from "./i18n/ui"; // Import the Language type
 
 /**
@@ -79,7 +83,7 @@ const getNavStructure = (
 
   callToAction: {
     textKey: "button.latestProgram",
-    href: getTranslatedPath("questionnaire", lang),
+    href: getLocalizedPath("/publications/annual-report-2026", lang),
   },
 });
 

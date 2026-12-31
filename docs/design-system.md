@@ -179,6 +179,7 @@ Look here before creating something new.
 | Two onward links                        | `KeepExploring`                  |
 | A numbered homepage or About section    | `SectionHeading`                 |
 | A photo gallery                         | `PhotoStage`                     |
+| A PDF report as pages to turn           | `ReportReader`                   |
 | A modal                                 | `ui/dialog`                      |
 | Speakers, objectives, topics inside MDX | `content-page/mdx/`              |
 

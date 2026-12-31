@@ -209,6 +209,25 @@ buttons are shown only for supplied publisher/DOI/PDF destinations. A supplied
 from the known metadata. Stories and event records may reference publications by
 their collection ID (for example, `en/actual-publication-slug`), validated by Astro.
 
+### Annual reports
+
+A publication whose `translationKey` is `annual-report-<year>` keeps its usual address,
+`/publications/annual-report-<year>`, but has its own page design. The page shows the report's PDF as a book to turn, a download button, the
+chapters, and the MDX text as an article. For the next report:
+
+1. Run `uv run scripts/prepare-report.py "Report.pdf" annual-report-2027`. It takes a
+   few minutes. It makes a smaller PDF in `public/publications/` and two pictures of
+   each page in `src/assets/publications/annual-report-2027/`. Run it again whenever the
+   PDF changes. Keep the original outside Git: GitHub refuses files over 100 MB.
+2. Add the year to `src/data/annualReports.ts`: the contents, with page numbers counted
+   from the cover, and the chapters to show with their photograph.
+3. Add `annual-report-2027.mdx` in both languages with `pdf`. `AnniversaryMark` and
+   `ReportNumbers` are available for the text. `ReportNumbers` draws one kawung for each
+   project in rows of six, so order the groups to fill each row.
+4. Point the menu button (`callToAction` in `src/navigation.ts`, `button.latestProgram`
+   in `src/i18n/ui.ts`), the homepage popup (`src/data/announcements.ts`) and the
+   homepage numbers (`YearReview.astro`) to it.
+
 ## Questionnaire invitation
 
 The TNA invitation is a singleton, not a generic Surveys or Projects collection.
@@ -218,8 +237,8 @@ label. The invitation body was preserved from the original source.
 
 `/questionnaire` and `/id/questionnaire` explain participation and link to the
 external questionnaire. There is no embedded survey, response endpoint or response
-storage. Navigation and the existing popup campaign link here; the campaign ID is
-unchanged so its dismissal behaviour is preserved. The legacy `/projects` routes
+storage. Since the 2026 annual report took over the menu button and the popup, no page
+links here, but the address still works. The legacy `/projects` routes
 and layout are removed, without redirects.
 
 ## Assets and validation

@@ -1,0 +1,29 @@
+---
+interface Props {
+  years: number;
+  label: string;
+  name: string;
+}
+const { years, label, name } = Astro.props;
+---
+
+{/* The anniversary artwork as live text, in both languages. */}
+<div
+  class="not-prose font-lexend my-12 grid justify-items-center text-[min(1rem,4.4vw)] sm:my-16"
+  role="img"
+  aria-label={`${years} ${label} ${name}`}
+>
+  <p
+    class="text-ungu dark:text-foreground text-[11em] leading-[0.8] font-extrabold tracking-tighter"
+    aria-hidden="true"
+  >
+    {years}
+  </p>
+  <p
+    class="bg-kuning -mt-[0.5em] ml-[4.7em] -rotate-5 px-[1.3em] py-[0.25em] text-[1.5em] leading-tight font-bold tracking-wide text-neutral-900 uppercase"
+    aria-hidden="true"
+  >
+    {label}
+  </p>
+  <p class="mt-[1.3em] text-[1.5em] font-bold" aria-hidden="true">{name}</p>
+</div>

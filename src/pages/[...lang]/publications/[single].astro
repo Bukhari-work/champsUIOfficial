@@ -20,6 +20,7 @@ import {
   publicationDirectoryItem,
 } from "@/lib/publicationCatalog";
 import { publicationCitation, publicationLanguage } from "@/lib/publications";
+import { annualReportYear } from "@/lib/annualReports";
 import { SITE } from "@/config";
 
 interface Props {
@@ -31,7 +32,10 @@ export async function getStaticPaths() {
     await Promise.all(
       getLocaleStaticPaths().map(async ({ params }) => {
         const lang = getPageLanguage(params.lang);
-        const publications = await getPublications(lang);
+        // Annual reports have their own page: annual-report-[year].astro.
+        const publications = (await getPublications(lang)).filter(
+          (item) => !annualReportYear(item.data.translationKey),
+        );
         return publications.map((publication) => ({
           params: { ...params, single: publication.data.translationKey },
           props: {

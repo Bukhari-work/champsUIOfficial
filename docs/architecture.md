@@ -77,6 +77,13 @@ questionnaire has no sharing footer. ToC, Photo Stage, and sidebar-card
 presentation remain separate; article section markup lives in the body renderers
 and the few standalone consumers that need it.
 
+Annual reports have their own page, `pages/[...lang]/publications/annual-report-[year].astro`,
+with its parts in `components/annual-report/`. `ReportReader` shows pictures of the PDF's
+pages in a full-window dialog, two facing pages where they fit. The address
+(`#page-16`) decides whether it is open and where, so pages can be shared and Back
+closes it. Pictures load only near the open page. Links to the PDF turn off prefetching,
+which would otherwise download the whole file on hover.
+
 There are three explicit layout responsibilities: `Base` owns the site shell;
 `SectionLayout` uses `site/SectionNavigation` for navigation among related pages;
 `ContentLayout` arranges individual stories, events, and
@@ -425,7 +432,6 @@ Edit `homeAnnouncement` in `src/data/announcements.ts`:
   Omit `action` for a notice without a CTA. Copy is rendered as text, not raw HTML.
 - Keep `id` stable for corrections to the same campaign. Use a new lowercase,
   hyphen-separated ID for a new campaign so the previous dismissal does not hide it.
-  The existing `tna-champs-ui` ID preserves dismissal during this refactor.
 - Pass another `AnnouncementCampaign` to `AnnouncementBanner` to use it on a
   different page. Mount at most one auto-opening announcement per page; mounting
   the same campaign on several pages shares its dismissal for the tab session.

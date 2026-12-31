@@ -1,0 +1,322 @@
+---
+import { statSync } from "node:fs";
+import { join } from "node:path";
+import { render } from "astro:content";
+import { getImage, Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { PublicationEntry } from "@/lib/contentCatalog";
+import Base from "@/layouts/Base.astro";
+import ReportActions from "@/components/annual-report/ReportActions.astro";
+import ReportReader from "@/components/annual-report/ReportReader.astro";
+import Citation from "@/components/content-page/publications/Citation.astro";
+import Share from "@/components/content-page/Share.astro";
+import { annualReports } from "@/data/annualReports";
+import { annualReportCopy } from "@/i18n/annualReport";
+import { publicationsCopy } from "@/i18n/publications";
+import { sharingCopy } from "@/i18n/sharing";
+import {
+  getLocaleStaticPaths,
+  getLocalizedPath,
+  getPageLanguage,
+} from "@/i18n/utils";
+import { annualReportYear, reportPlaces } from "@/lib/annualReports";
+import { getPublications, publicationPath } from "@/lib/publicationCatalog";
+import { publicationCitation } from "@/lib/publications";
+import { SITE } from "@/config";
+
+interface Props {
+  publication: PublicationEntry;
+}
+export async function getStaticPaths() {
+  return (
+    await Promise.all(
+      getLocaleStaticPaths().map(async ({ params }) =>
+        (await getPublications(getPageLanguage(params.lang))).flatMap(
+          (publication) => {
+            const year = annualReportYear(publication.data.translationKey);
+            return year
+              ? [{ params: { ...params, year }, props: { publication } }]
+              : [];
+          },
+        ),
+      ),
+    )
+  ).flat();
+}
+
+const { publication } = Astro.props;
+const { data } = publication;
+const lang = getPageLanguage(Astro.params.lang);
+const year = Astro.params.year!;
+const copy = annualReportCopy[lang];
+const name = copy.name.replace("{year}", year);
+const { Content } = await render(publication);
+
+const pictures = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/publications/annual-report-*/*/*.avif",
+  { eager: true },
+);
+const pagesIn = (size: "large" | "small") =>
+  Object.keys(pictures)
+    .filter((path) => path.includes(`/${data.translationKey}/${size}/`))
+    .sort()
+    .map((path) => pictures[path].default);
+const [pages, largePages] = [pagesIn("small"), pagesIn("large")];
+const report = annualReports[year];
+if (!report || !data.pdf || !pages.length)
+  throw new Error(
+    `The ${year} annual report needs its contents in data/annualReports.ts, a PDF and page pictures. See docs/content-authoring.md.`,
+  );
+const pdf = data.pdf;
+const size = statSync(join(process.cwd(), "public", pdf)).size / 1e6;
+const places = reportPlaces(report.contents, lang, pages.length);
+const highlights = report.highlights.map((highlight) => ({
+  ...highlight,
+  ...places.find((place) => place.page === highlight.page)!,
+}));
+const canonical = new URL(publicationPath(publication, lang), SITE.base_href);
+// Link previews are landscape, so they show the top of the cover with its title.
+const socialImage = await getImage({
+  src: pages[0],
+  width: 1200,
+  height: 630,
+  fit: "cover",
+  position: "top",
+  format: "jpg",
+});
+const cover = copy.cover.replace("{name}", name);
+const content = {
+  title: `${name}: ${data.title}`,
+  description: data.summary,
+  canonical,
+  image: socialImage.src,
+  imageAlt: cover,
+};
+// The cover in front of two pages from inside, like a printed copy on a table.
+const [left, right] = [pages[7], pages[report.highlights[1].page - 1]];
+// Keeps the centre's name on one line in the large title.
+const titleParts = data.title.split(/(CHAMPS-LPPKM)/);
+---
+
+<Base {content}>
+  <article
+    class="mx-auto max-w-6xl px-5 pt-8 pb-16 sm:px-8 lg:pt-10"
+    data-annual-report={year}
+  >
+    <header class="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 lg:pt-6">
+      <div>
+        <a
+          href={getLocalizedPath("/publications", lang)}
+          class="text-primary focus-visible:outline-primary inline-flex min-h-11 items-center gap-2 rounded text-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <span aria-hidden="true">←</span>
+          {publicationsCopy[lang].title}
+        </a>
+        <p class="mt-4 text-sm font-medium sm:mt-6 sm:text-lg">{name}</p>
+        <h1
+          class="mt-3 text-[clamp(1.75rem,9.2vw,2.25rem)] leading-[1.12] text-balance sm:text-5xl"
+        >
+          {
+            titleParts.map((part, index) =>
+              index % 2 ? <span class="whitespace-nowrap">{part}</span> : part,
+            )
+          }
+        </h1>
+        <p
+          class="text-muted-foreground mt-6 max-w-prose text-base leading-relaxed"
+        >
+          {data.summary}
+        </p>
+        <div class="mt-8">
+          <ReportActions {name} {pdf} {size} {lang} />
+        </div>
+        <p class="text-muted-foreground mt-4 text-sm text-balance">
+          {copy.facts.replace("{pages}", String(pages.length))}
+        </p>
+      </div>
+      <a
+        href={`${pdf}#page=1`}
+        class="copy group focus-visible:outline-primary mx-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-8"
+        aria-label={copy.read}
+        data-report-page="1"
+        data-astro-prefetch="false"
+        data-pagefind-ignore
+      >
+        {
+          [left, right].map((page) => (
+            <Image
+              src={page}
+              alt=""
+              width={440}
+              densities={[1, 2]}
+              format="avif"
+              loading="eager"
+              class="copy-inside"
+            />
+          ))
+        }
+        <Image
+          src={pages[0]}
+          alt={cover}
+          width={440}
+          densities={[1, 2]}
+          format="avif"
+          loading="eager"
+          fetchpriority="high"
+          class="copy-cover"
+        />
+      </a>
+    </header>
+
+    <section class="mt-20 sm:mt-28" aria-labelledby="inside-title">
+      <h2 id="inside-title" class="text-2xl sm:text-3xl">{copy.inside}</h2>
+      <ul
+        class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4"
+      >
+        {
+          highlights.map((place) => (
+            <li>
+              <a
+                href={`${pdf}#page=${place.page}`}
+                class="group focus-visible:outline-primary block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4"
+                data-report-page={place.page}
+                data-astro-prefetch="false"
+              >
+                <span class="block overflow-hidden rounded-lg">
+                  <Image
+                    src={pages[place.page - 1]}
+                    alt=""
+                    width={560}
+                    format="avif"
+                    style={
+                      place.photoFrom &&
+                      `object-position: 50% ${place.photoFrom}`
+                    }
+                    class="inside-photo motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
+                  />
+                </span>
+                <span class="font-libron mt-3 block text-base leading-snug text-balance underline-offset-4 group-hover:underline sm:text-lg">
+                  {place.title}
+                </span>
+                <span class="text-muted-foreground mt-1 block text-sm">
+                  {copy.range
+                    .replace("{from}", String(place.page))
+                    .replace("{to}", String(place.end))}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <div class="mx-auto mt-20 max-w-3xl sm:mt-28">
+      <div
+        class="report-article prose dark:prose-invert max-w-none"
+        data-publication-body
+      >
+        <Content />
+      </div>
+      <div class="mt-6">
+        <ReportActions {name} {pdf} {size} {lang} />
+      </div>
+      <div class="mt-16">
+        <Citation citation={publicationCitation(publication)} {lang} />
+      </div>
+      <footer
+        class="mt-8 flex flex-col gap-4 border-y py-5 md:flex-row md:items-center md:justify-between"
+      >
+        <p class="text-muted-foreground text-sm">
+          {sharingCopy[lang].publication}
+        </p>
+        <Share
+          {lang}
+          title={name}
+          description={data.summary}
+          url={canonical.href}
+          class="flex flex-wrap gap-2 [&_a]:min-h-11 [&_a]:min-w-11"
+        />
+      </footer>
+    </div>
+  </article>
+  <ReportReader {name} {pdf} {lang} {pages} {largePages} {places} />
+</Base>
+
+<style>
+  .copy {
+    display: grid;
+    width: min(100%, 27rem);
+    padding: 1.5rem 3.5rem;
+  }
+
+  .copy :global(img) {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    border-radius: 0.25rem;
+    box-shadow:
+      0 0 0 1px oklch(0.2 0.05 260 / 10%),
+      0 1rem 2.5rem oklch(0.2 0.05 260 / 22%);
+  }
+
+  .copy :global(.copy-inside) {
+    transform-origin: 50% 90%;
+    rotate: -9deg;
+    translate: -9% 1%;
+  }
+
+  .copy :global(.copy-inside + .copy-inside) {
+    rotate: 9deg;
+    translate: 9% 1%;
+  }
+
+  .copy :global(.copy-cover) {
+    z-index: 1;
+  }
+
+  /* The photograph at the top of a chapter's opening page. */
+  .inside-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .report-article :global(:is(h2, h3)) {
+    font-weight: 400;
+  }
+
+  .report-article :global(blockquote) {
+    margin-block: 3.5rem;
+    padding: 0;
+    border: 0;
+    font-family: var(--font-libron);
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem);
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--primary);
+    quotes: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .copy :global(.copy-inside) {
+      transition:
+        rotate 300ms ease-out,
+        translate 300ms ease-out;
+    }
+
+    .copy:hover :global(.copy-inside) {
+      rotate: -12deg;
+      translate: -13% 1%;
+    }
+
+    .copy:hover :global(.copy-inside + .copy-inside) {
+      rotate: 12deg;
+      translate: 13% 1%;
+    }
+  }
+</style>
